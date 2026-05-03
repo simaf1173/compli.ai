@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compli.AI — AI-Powered Regulatory Compliance</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B1120;
+    --paper: #F4F1EA;
+    --teal: #028090;
+    --teal-light: #02C39A;
+    --amber: #F4A261;
+    --red: #E63946;
+    --mid: #3D5A80;
+    --muted: #8A9BB0;
+    --card: #FFFFFF;
+    --border: #D9E2EC;
+    --sidebar: #0B1120;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--sidebar);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
+    color: #fff; letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--teal-light); }
+  nav ul { list-style: none; display: flex; gap: 4px; }
+  nav ul li a {
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    text-decoration: none; padding: 6px 14px; border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+  }
+  nav ul li a:hover, nav ul li a.active { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-cta {
+    background: var(--teal); color: #fff !important;
+    padding: 7px 18px !important; border-radius: 8px !important;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--teal-light) !important; color: var(--ink) !important; }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; flex: 1; }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: 220px; flex-shrink: 0;
+    background: var(--sidebar); color: #fff;
+    padding: 28px 0; display: flex; flex-direction: column; gap: 4px;
+    position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+  }
+  .aside-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+    color: var(--muted); padding: 16px 24px 6px; text-transform: uppercase;
+  }
+  .aside-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 24px; font-size: 13.5px; color: #8A9BB0;
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .aside-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .aside-item.active { background: rgba(2,192,154,0.12); color: var(--teal-light); border-left-color: var(--teal-light); }
+  .aside-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  /* ── MAIN ── */
+  main { flex: 1; padding: 32px 36px; overflow-x: hidden; }
+
+  /* SECTION VISIBILITY */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  /* PAGE HEADERS */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--ink); }
+  .page-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  /* ── DASHBOARD ── */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px;
+    transition: box-shadow 0.2s;
+  }
+  .stat-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .stat-card .label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-card .value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--ink); }
+  .stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-card .pill {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px; margin-top: 6px;
+  }
+  .pill.green { background: rgba(2,195,154,0.12); color: var(--teal-light); }
+  .pill.red { background: rgba(230,57,70,0.1); color: var(--red); }
+  .pill.amber { background: rgba(244,162,97,0.15); color: #c87e38; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px;
+  }
+  .card h3 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+
+  /* Risk meter */
+  .risk-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .risk-row .reg-name { font-size: 13px; font-weight: 500; width: 90px; flex-shrink: 0; }
+  .risk-bar-bg { flex: 1; height: 8px; border-radius: 4px; background: #EDF2F7; overflow: hidden; }
+  .risk-bar { height: 100%; border-radius: 4px; transition: width 0.6s; }
+  .risk-score { font-size: 12px; font-weight: 700; width: 36px; text-align: right; }
+  .bar-green { background: var(--teal-light); }
+  .bar-amber { background: var(--amber); }
+  .bar-red { background: var(--red); }
+
+  /* Alert list */
+  .alert-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .alert-item .title { font-size: 13px; font-weight: 500; }
+  .alert-item .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── RISK MONITOR ── */
+  .reg-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .reg-tab {
+    padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 2px solid var(--border); background: #fff;
+    transition: all 0.2s; color: var(--muted);
+  }
+  .reg-tab.active { border-color: var(--teal); background: var(--teal); color: #fff; }
+
+  .obligation-list { display: flex; flex-direction: column; gap: 10px; }
+  .obligation-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; display: flex; align-items: center; gap: 16px;
+    cursor: pointer; transition: box-shadow 0.2s;
+  }
+  .obligation-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+  .obligation-card .ob-icon { font-size: 20px; width: 36px; text-align: center; }
+  .obligation-card .ob-body { flex: 1; }
+  .obligation-card .ob-title { font-size: 13.5px; font-weight: 600; }
+  .obligation-card .ob-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .status-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .badge-done { background: rgba(2,195,154,0.1); color: var(--teal-light); }
+  .badge-warn { background: rgba(244,162,97,0.15); color: #c87e38; }
+  .badge-fail { background: rgba(230,57,70,0.1); color: var(--red); }
+
+  /* ── DOC GENERATOR ── */
+  .doc-form { max-width: 620px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .form-group select, .form-group input {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--ink); background: #fff;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group select:focus, .form-group input:focus {
+    outline: none; border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(2,128,144,0.12);
+  }
+  .checkbox-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .check-chip {
+    display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+    border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; transition: all 0.2s;
+    background: #fff;
+  }
+  .check-chip.selected { border-color: var(--teal); background: rgba(2,128,144,0.06); color: var(--teal); }
+  .btn-primary {
+    background: var(--teal); color: #fff;
+    padding: 12px 28px; border: none; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #016d7a; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .generating-box {
+    display: none; background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px; margin-top: 24px; text-align: center;
+  }
+  .generating-box.show { display: block; }
+  .spinner {
+    width: 40px; height: 40px; border: 3px solid var(--border);
+    border-top-color: var(--teal); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-steps { display: flex; flex-direction: column; gap: 8px; text-align: left; max-width: 320px; margin: 16px auto 0; }
+  .gen-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .gen-step.done { color: var(--teal-light); }
+  .gen-step.done::before { content: '✓'; font-weight: 700; }
+  .gen-step.active::before { content: '⟳'; animation: spin 1s linear infinite; display: inline-block; }
+  .gen-step:not(.done):not(.active)::before { content: '○'; }
+
+  /* Doc result */
+  .doc-result { display: none; background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-top: 24px; overflow: hidden; }
+  .doc-result.show { display: block; }
+  .doc-result-header { background: var(--ink); color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .doc-result-header span { font-family: 'Syne', sans-serif; font-weight: 700; }
+  .doc-preview { padding: 20px; font-size: 13px; line-height: 1.7; color: #333; }
+  .doc-preview h4 { font-family: 'Syne', sans-serif; font-size: 15px; color: var(--ink); margin: 14px 0 6px; }
+  .doc-preview p { margin-bottom: 8px; }
+  .btn-download {
+    background: rgba(255,255,255,0.12); color: #fff; border: none;
+    padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-download:hover { background: rgba(255,255,255,0.22); }
+
+  /* ── AUDIT REPORTS ── */
+  .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .report-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; cursor: pointer; transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .report-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.09); transform: translateY(-2px); }
+  .report-card .r-icon { font-size: 28px; margin-bottom: 10px; }
+  .report-card .r-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .report-card .r-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .report-card .r-bar { margin-top: 14px; }
+
+  .audit-preview {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden;
+  }
+  .audit-header { background: var(--ink); color: #fff; padding: 20px 24px; }
+  .audit-header h2 { font-family: 'Syne', sans-serif; font-size: 18px; }
+  .audit-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .audit-body { padding: 20px 24px; }
+  .audit-section { margin-bottom: 20px; }
+  .audit-section h4 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .audit-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .audit-row:last-child { border-bottom: none; }
+
+  /* ── PRICING ── */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 860px; }
+  .price-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 16px; padding: 28px; position: relative;
+    transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .price-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.1); transform: translateY(-3px); }
+  .price-card.featured { border-color: var(--teal); }
+  .popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--teal); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 3px 12px; border-radius: 20px; white-space: nowrap;
+  }
+  .price-card .tier { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .price-card .amount { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; color: var(--ink); }
+  .price-card .amount sup { font-size: 20px; vertical-align: super; }
+  .price-card .amount span { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .price-card .features { list-style: none; margin: 20px 0; display: flex; flex-direction: column; gap: 8px; }
+  .price-card .features li { font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .price-card .features li::before { content: '✓'; color: var(--teal-light); font-weight: 700; font-size: 14px; }
+  .btn-outline {
+    width: 100%; padding: 11px; border: 2px solid var(--teal); border-radius: 10px;
+    background: transparent; color: var(--teal); font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--teal); color: #fff; }
+  .btn-filled {
+    width: 100%; padding: 11px; border: none; border-radius: 10px;
+    background: var(--teal); color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-filled:hover { background: #016d7a; }
+
+  /* ── HERO SECTION (landing) ── */
+  .hero-section {
+    background: var(--ink); color: #fff;
+    padding: 56px 36px; margin: -32px -36px 32px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-blob {
+    position: absolute; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(2,195,154,0.15) 0%, transparent 70%);
+    top: -100px; right: -80px; pointer-events: none;
+  }
+  .hero-section h1 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; line-height: 1.15; max-width: 600px; }
+  .hero-section h1 em { color: var(--teal-light); font-style: normal; }
+  .hero-section p { font-size: 16px; color: #8A9BB0; max-width: 520px; margin: 16px 0 28px; line-height: 1.6; }
+  .hero-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+  .hero-pill { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .hero-cta { display: flex; gap: 12px; }
+  .btn-hero { padding: 13px 28px; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+  .btn-hero-primary { background: var(--teal-light); color: var(--ink); }
+  .btn-hero-primary:hover { background: #01a884; }
+  .btn-hero-ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.2); }
+  .btn-hero-ghost:hover { border-color: #fff; }
+
+  /* Stat strip */
+  .stat-strip { display: flex; gap: 48px; margin: 32px 0; flex-wrap: wrap; }
+  .strip-stat .sv { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--ink); }
+  .strip-stat .sl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* Feature cards */
+  .features-section { margin-bottom: 32px; }
+  .features-section h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+  .feature-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; cursor: pointer; transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .feature-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.09); transform: translateY(-2px); }
+  .feature-card .f-icon { font-size: 26px; margin-bottom: 12px; }
+  .feature-card .f-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .feature-card .f-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; max-width: 500px; width: 90%;
+    padding: 32px; position: relative; animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(0.95); } to { opacity:1; transform: scale(1); } }
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c5d0e0; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Compli<span>.AI</span></div>
+  <ul>
+    <li><a href="#" class="active" onclick="showSection('home',this)">Overview</a></li>
+    <li><a href="#" onclick="showSection('dashboard',this)">Dashboard</a></li>
+    <li><a href="#" onclick="showSection('risk',this)">Risk Monitor</a></li>
+    <li><a href="#" onclick="showSection('docs',this)">Doc Generator</a></li>
+    <li><a href="#" onclick="showSection('audit',this)">Audit Reports</a></li>
+    <li><a href="#" class="nav-cta" onclick="showSection('pricing',this)">Get Started</a></li>
+  </ul>
+</nav>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="aside-label">Navigation</div>
+    <div class="aside-item active" onclick="switchSide('home')"><span class="icon">🏠</span> Overview</div>
+    <div class="aside-item" onclick="switchSide('dashboard')"><span class="icon">📊</span> Dashboard</div>
+    <div class="aside-item" onclick="switchSide('risk')"><span class="icon">🔍</span> Risk Monitor</div>
+    <div class="aside-item" onclick="switchSide('docs')"><span class="icon">⚡</span> Doc Generator</div>
+    <div class="aside-item" onclick="switchSide('audit')"><span class="icon">📋</span> Audit Reports</div>
+    <div class="aside-label">Account</div>
+    <div class="aside-item" onclick="switchSide('pricing')"><span class="icon">💳</span> Plans & Pricing</div>
+    <div class="aside-item"><span class="icon">⚙️</span> Settings</div>
+    <div class="aside-item"><span class="icon">❓</span> Help</div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- ═══ HOME / OVERVIEW ═══ -->
+    <div id="sec-home" class="section active">
+      <div class="hero-section">
+        <div class="hero-bg-blob"></div>
+        <h1>Your AI Compliance<br><em>Co-Pilot</em> for EU Regulations</h1>
+        <p>Automate EU AI Act, MiCA & PSD3 compliance in one affordable SaaS platform — built exclusively for FinTech SMEs.</p>
+        <div class="hero-pills">
+          <span class="hero-pill">🇪🇺 EU AI Act</span>
+          <span class="hero-pill">🪙 MiCA</span>
+          <span class="hero-pill">🏦 PSD3</span>
+          <span class="hero-pill">⚡ Auto-Documentation</span>
+          <span class="hero-pill">🔴 Real-Time Alerts</span>
+        </div>
+        <div class="hero-cta">
+          <button class="btn-hero btn-hero-primary" onclick="switchSide('docs')">Generate Your First Doc</button>
+          <button class="btn-hero btn-hero-ghost" onclick="switchSide('dashboard')">View Dashboard →</button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="strip-stat"><div class="sv">417%</div><div class="sl">Rise in global regulator fines (H1 2025)</div></div>
+        <div class="strip-stat"><div class="sv">€35M</div><div class="sl">Max fine under EU AI Act</div></div>
+        <div class="strip-stat"><div class="sv">$70.6B</div><div class="sl">RegTech market by 2030</div></div>
+        <div class="strip-stat"><div class="sv">40h+</div><div class="sl">Hours saved per month per firm</div></div>
+      </div>
+
+      <div class="features-section">
+        <h2>Everything you need to stay compliant</h2>
+        <div class="feature-cards">
+          <div class="feature-card" onclick="switchSide('docs')">
+            <div class="f-icon">⚡</div>
+            <div class="f-title">Auto-Doc Generator</div>
+            <div class="f-desc">Instantly creates compliant AI Act, MiCA & PSD3 documentation — saving 40+ hours/month.</div>
+          </div>
+          <div class="feature-card" onclick="switchSide('risk')">
+            <div class="f-icon">🔍</div>
+            <div class="f-title">Real-Time Risk Monitor</div>
+            <div class="f-desc">Continuous regulatory scanning with a live dashboard and obligation risk scoring.</div>
+          </div>
+          <div class="feature-card" onclick="switchSide('risk')">
+            <div class="f-icon">🤖</div>
+            <div class="f-title">AI Regulation Tracker</div>
+            <div class="f-desc">NLP engine monitors EU regulatory feeds and alerts SMEs to changes that affect them.</div>
+          </div>
+          <div class="feature-card" onclick="switchSide('audit')">
+            <div class="f-icon">📊</div>
+            <div class="f-title">Audit-Ready Reports</div>
+            <div class="f-desc">One-click PDF reports for regulators, with full Harvard compliance trail built-in.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div id="sec-dashboard" class="section">
+      <div class="page-header">
+        <h1>Compliance Dashboard</h1>
+        <p>Real-time view of your regulatory posture across all active frameworks</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="label">Overall Score</div>
+          <div class="value">74<span style="font-size:18px;color:var(--muted)">/100</span></div>
+          <span class="pill amber">⚠ Needs Action</span>
+        </div>
+        <div class="stat-card">
+          <div class="label">Open Obligations</div>
+          <div class="value">12</div>
+          <div class="sub">3 high priority</div>
+          <span class="pill red">↑ 2 new this week</span>
+        </div>
+        <div class="stat-card">
+          <div class="label">Docs Generated</div>
+          <div class="value">38</div>
+          <div class="sub">This month</div>
+          <span class="pill green">↑ 14% vs last month</span>
+        </div>
+        <div class="stat-card">
+          <div class="label">Next Deadline</div>
+          <div class="value" style="font-size:20px;margin-top:4px">MiCA Report</div>
+          <div class="sub">Due in 12 days</div>
+          <span class="pill amber">Action required</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Risk Score by Regulation</h3>
+          <div class="risk-row">
+            <div class="reg-name">EU AI Act</div>
+            <div class="risk-bar-bg"><div class="risk-bar bar-amber" style="width:62%"></div></div>
+            <div class="risk-score" style="color:var(--amber)">62</div>
+          </div>
+          <div class="risk-row">
+            <div class="reg-name">MiCA</div>
+            <div class="risk-bar-bg"><div class="risk-bar bar-red" style="width:45%"></div></div>
+            <div class="risk-score" style="color:var(--red)">45</div>
+          </div>
+          <div class="risk-row">
+            <div class="reg-name">PSD3</div>
+            <div class="risk-bar-bg"><div class="risk-bar bar-green" style="width:88%"></div></div>
+            <div class="risk-score" style="color:var(--teal-light)">88</div>
+          </div>
+          <div class="risk-row">
+            <div class="reg-name">GDPR</div>
+            <div class="risk-bar-bg"><div class="risk-bar bar-green" style="width:91%"></div></div>
+            <div class="risk-score" style="color:var(--teal-light)">91</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Alerts</h3>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:var(--red)"></div>
+            <div>
+              <div class="title">MiCA white-paper disclosure deadline approaching</div>
+              <div class="meta">EU Official Journal · 2 hours ago · High priority</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:var(--amber)"></div>
+            <div>
+              <div class="title">AI Act high-risk system classification updated</div>
+              <div class="meta">EUR-Lex feed · 1 day ago · Medium priority</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:var(--teal-light)"></div>
+            <div>
+              <div class="title">PSD3 transposition guidance published by EBA</div>
+              <div class="meta">EBA website · 3 days ago · Informational</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:var(--amber)"></div>
+            <div>
+              <div class="title">DORA audit trail requirement — action needed</div>
+              <div class="meta">EU Commission · 5 days ago · Medium priority</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="text-align:center">
+          <h3>Monthly Savings</h3>
+          <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--teal);margin:12px 0">£8,400</div>
+          <div style="font-size:13px;color:var(--muted)">vs. traditional compliance consultants</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3>Time Saved</h3>
+          <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--mid);margin:12px 0">43 hrs</div>
+          <div style="font-size:13px;color:var(--muted)">this month on documentation</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3>Audit Readiness</h3>
+          <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--amber);margin:12px 0">74%</div>
+          <div style="font-size:13px;color:var(--muted)">complete · 3 actions pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RISK MONITOR ═══ -->
+    <div id="sec-risk" class="section">
+      <div class="page-header">
+        <h1>Real-Time Risk Monitor</h1>
+        <p>Live compliance status across all regulatory frameworks — updated continuously from EUR-Lex</p>
+      </div>
+
+      <div class="reg-tabs">
+        <div class="reg-tab active" onclick="selectTab(this)">🇪🇺 EU AI Act</div>
+        <div class="reg-tab" onclick="selectTab(this)">🪙 MiCA</div>
+        <div class="reg-tab" onclick="selectTab(this)">🏦 PSD3</div>
+        <div class="reg-tab" onclick="selectTab(this)">🔒 GDPR / DORA</div>
+      </div>
+
+      <div class="obligation-list">
+        <div class="obligation-card" onclick="openModal('ai1')">
+          <div class="ob-icon">📋</div>
+          <div class="ob-body">
+            <div class="ob-title">Conformity Assessment — High-Risk AI System</div>
+            <div class="ob-sub">Art. 43 EU AI Act · Due: 12 Aug 2027 · Auto-doc available</div>
+          </div>
+          <span class="status-badge badge-warn">In Progress</span>
+        </div>
+        <div class="obligation-card" onclick="openModal('ai2')">
+          <div class="ob-icon">📄</div>
+          <div class="ob-body">
+            <div class="ob-title">Technical Documentation Package</div>
+            <div class="ob-sub">Art. 11 EU AI Act · Due: Ongoing · 8 sub-documents required</div>
+          </div>
+          <span class="status-badge badge-done">Compliant</span>
+        </div>
+        <div class="obligation-card" onclick="openModal('ai3')">
+          <div class="ob-icon">🔍</div>
+          <div class="ob-body">
+            <div class="ob-title">Human Oversight Mechanism Declaration</div>
+            <div class="ob-sub">Art. 14 EU AI Act · Due: 31 Aug 2025 · Action required</div>
+          </div>
+          <span class="status-badge badge-fail">Overdue</span>
+        </div>
+        <div class="obligation-card" onclick="openModal('ai4')">
+          <div class="ob-icon">🛡️</div>
+          <div class="ob-body">
+            <div class="ob-title">Post-Market Monitoring Plan</div>
+            <div class="ob-sub">Art. 72 EU AI Act · Due: 90 days post-launch · On track</div>
+          </div>
+          <span class="status-badge badge-done">Compliant</span>
+        </div>
+        <div class="obligation-card" onclick="openModal('ai5')">
+          <div class="ob-icon">⚠️</div>
+          <div class="ob-body">
+            <div class="ob-title">Incident & Serious Malfunction Reporting</div>
+            <div class="ob-sub">Art. 73 EU AI Act · Due: 15-day window from incident · Pending setup</div>
+          </div>
+          <span class="status-badge badge-warn">Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DOC GENERATOR ═══ -->
+    <div id="sec-docs" class="section">
+      <div class="page-header">
+        <h1>Auto-Doc Generator</h1>
+        <p>Generate compliant regulatory documentation in seconds — no legal consultants required</p>
+      </div>
+
+      <div class="grid-2" style="align-items:start">
+        <div>
+          <div class="card doc-form">
+            <h3 style="margin-bottom:20px">Configure Your Document</h3>
+            <div class="form-group">
+              <label>Company Type</label>
+              <select>
+                <option>Payments Institution (PSD3)</option>
+                <option>Crypto Asset Service Provider (MiCA)</option>
+                <option>AI System Provider (EU AI Act)</option>
+                <option>FinTech — Multi-Regulatory</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Document Type</label>
+              <select id="docTypeSelect">
+                <option>MiCA White-Paper</option>
+                <option>AI Act Technical Documentation</option>
+                <option>PSD3 Compliance Declaration</option>
+                <option>Risk Management Framework</option>
+                <option>DORA ICT Risk Assessment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Regulations to Cover</label>
+              <div class="checkbox-row">
+                <div class="check-chip selected" onclick="toggleChip(this)">🇪🇺 EU AI Act</div>
+                <div class="check-chip selected" onclick="toggleChip(this)">🪙 MiCA</div>
+                <div class="check-chip" onclick="toggleChip(this)">🏦 PSD3</div>
+                <div class="check-chip" onclick="toggleChip(this)">🔒 GDPR</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" placeholder="e.g. Nexus Payments Ltd">
+            </div>
+            <button class="btn-primary" onclick="generateDoc()">⚡ Generate Document</button>
+          </div>
+
+          <div class="generating-box" id="genBox">
+            <div class="spinner"></div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Generating your document…</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px">CompliAI NLP engine is processing EU regulatory text</div>
+            <div class="gen-steps" id="genSteps">
+              <div class="gen-step done">Analysing company type & obligations</div>
+              <div class="gen-step active">Mapping MiCA Article 19 requirements</div>
+              <div class="gen-step">Generating white-paper clauses</div>
+              <div class="gen-step">Attaching Harvard compliance trail</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-result" id="docResult">
+          <div class="doc-result-header">
+            <span>📄 MiCA White-Paper — Nexus Payments Ltd</span>
+            <button class="btn-download">⬇ Download PDF</button>
+          </div>
+          <div class="doc-preview">
+            <h4>1. Executive Summary</h4>
+            <p>This white-paper has been prepared in accordance with Regulation (EU) 2023/1114 (MiCA) Article 19 requirements. Nexus Payments Ltd issues e-money tokens as defined under Title III of MiCA and submits this document to the relevant National Competent Authority.</p>
+            <h4>2. Description of the Issuer</h4>
+            <p>Nexus Payments Ltd is authorised as a Payment Institution under PSD2 (transitional period) and is seeking MiCA authorisation for e-money token issuance effective Q2 2026. Registered office: London, United Kingdom.</p>
+            <h4>3. Regulatory Classification</h4>
+            <p>Tokens issued by Nexus Payments Ltd are classified as <strong>e-money tokens (EMT)</strong> under MiCA Art. 3(1)(7). This classification triggers obligations under Title III (Arts. 16–58) including reserve asset requirements and redemption rights.</p>
+            <h4>4. Rights Attached to the Token</h4>
+            <p>Token holders have a direct claim against the issuer at par value at all times. Redemption is available on demand in accordance with Art. 45 MiCA. No interest is payable on EMTs as per Art. 50 MiCA.</p>
+            <p style="font-size:11px;color:var(--muted);margin-top:16px;border-top:1px solid var(--border);padding-top:10px">Generated by CompliAI · Harvard citation trail attached · Reviewed against EUR-Lex feed 03 May 2026</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ AUDIT REPORTS ═══ -->
+    <div id="sec-audit" class="section">
+      <div class="page-header">
+        <h1>Audit-Ready Reports</h1>
+        <p>One-click regulator-grade PDF exports with full compliance trail</p>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-card">
+          <div class="r-icon">🇪🇺</div>
+          <div class="r-title">EU AI Act Report</div>
+          <div class="r-meta">Last generated: 28 Apr 2026</div>
+          <div class="r-bar">
+            <div class="risk-bar-bg"><div class="risk-bar bar-amber" style="width:62%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">62% compliant · 5 open items</div>
+          </div>
+        </div>
+        <div class="report-card">
+          <div class="r-icon">🪙</div>
+          <div class="r-title">MiCA Compliance Report</div>
+          <div class="r-meta">Last generated: 01 May 2026</div>
+          <div class="r-bar">
+            <div class="risk-bar-bg"><div class="risk-bar bar-red" style="width:45%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">45% compliant · 8 open items</div>
+          </div>
+        </div>
+        <div class="report-card">
+          <div class="r-icon">🏦</div>
+          <div class="r-title">PSD3 Status Report</div>
+          <div class="r-meta">Last generated: 02 May 2026</div>
+          <div class="r-bar">
+            <div class="risk-bar-bg"><div class="risk-bar bar-green" style="width:88%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">88% compliant · 1 open item</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audit-preview">
+        <div class="audit-header">
+          <h2>📋 MiCA Compliance Audit Report</h2>
+          <p>Nexus Payments Ltd · Generated 01 May 2026 · Ref: CA-2026-MiCA-0042</p>
+        </div>
+        <div class="audit-body">
+          <div class="audit-section">
+            <h4>Summary</h4>
+            <div class="audit-row"><span>Compliance Score</span><strong style="color:var(--red)">45 / 100</strong></div>
+            <div class="audit-row"><span>Total Obligations Assessed</span><strong>24</strong></div>
+            <div class="audit-row"><span>Compliant</span><strong style="color:var(--teal-light)">11</strong></div>
+            <div class="audit-row"><span>In Progress</span><strong style="color:var(--amber)">5</strong></div>
+            <div class="audit-row"><span>Non-Compliant / Overdue</span><strong style="color:var(--red)">8</strong></div>
+          </div>
+          <div class="audit-section">
+            <h4>Critical Actions Required</h4>
+            <div class="audit-row"><span>🔴 White-paper submission to NCA</span><span class="status-badge badge-fail">Overdue</span></div>
+            <div class="audit-row"><span>🔴 Reserve asset custody arrangement</span><span class="status-badge badge-fail">Missing</span></div>
+            <div class="audit-row"><span>🟡 Redemption policy disclosure</span><span class="status-badge badge-warn">In Progress</span></div>
+            <div class="audit-row"><span>🟡 Marketing material compliance</span><span class="status-badge badge-warn">In Progress</span></div>
+            <div class="audit-row"><span>✅ KYC / AML framework</span><span class="status-badge badge-done">Compliant</span></div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn-primary" style="font-size:13px;padding:10px 20px">⬇ Export Full PDF Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PRICING ═══ -->
+    <div id="sec-pricing" class="section">
+      <div class="page-header">
+        <h1>Simple, Transparent Pricing</h1>
+        <p>No legal consultants. No enterprise contracts. Cancel anytime.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="tier">Starter</div>
+          <div class="amount"><sup>€</sup>99<span>/month</span></div>
+          <ul class="features">
+            <li>1 Regulation module</li>
+            <li>Up to 6 users</li>
+            <li>Auto-doc generator</li>
+            <li>Compliance dashboard</li>
+            <li>Email alerts</li>
+          </ul>
+          <button class="btn-outline">Start Free Trial</button>
+        </div>
+        <div class="price-card featured">
+          <div class="popular-badge">Most Popular</div>
+          <div class="tier">Growth</div>
+          <div class="amount"><sup>€</sup>299<span>/month</span></div>
+          <ul class="features">
+            <li>All 3 modules (AI Act + MiCA + PSD3)</li>
+            <li>Up to 30 users</li>
+            <li>API access</li>
+            <li>Audit-ready PDF reports</li>
+            <li>Priority support</li>
+            <li>Compliance certificate</li>
+          </ul>
+          <button class="btn-filled">Get Started</button>
+        </div>
+        <div class="price-card">
+          <div class="tier">Enterprise</div>
+          <div class="amount" style="font-size:28px;padding-top:8px">Custom</div>
+          <ul class="features">
+            <li>White-label solution</li>
+            <li>Unlimited users</li>
+            <li>Dedicated compliance AI</li>
+            <li>Custom SLA</li>
+            <li>Dedicated account manager</li>
+          </ul>
+          <button class="btn-outline">Contact Sales</button>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:860px;margin-top:24px;background:rgba(2,128,144,0.05);border-color:var(--teal)">
+        <h3 style="color:var(--teal)">💡 vs. Traditional Compliance</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:12px;font-size:13px">
+          <div><strong>Compli.AI Growth</strong><br><span style="color:var(--teal-light);font-size:22px;font-weight:800">€299/mo</span><br><span style="color:var(--muted)">Full tri-regulation coverage</span></div>
+          <div><strong>Fenergo (Enterprise)</strong><br><span style="color:var(--red);font-size:22px;font-weight:800">£100k+</span><br><span style="color:var(--muted)">Enterprise contracts only</span></div>
+          <div><strong>Legal Consultants</strong><br><span style="color:var(--red);font-size:22px;font-weight:800">€500k+</span><br><span style="color:var(--muted)">MiCA compliance alone</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+  const modals = {
+    ai1: { title: '📋 Conformity Assessment — High-Risk AI System', body: 'Under Article 43 of the EU AI Act, providers of high-risk AI systems must carry out a conformity assessment before placing the system on the market. CompliAI auto-generates the required technical documentation package and maps your product to the correct Annex classification. <br><br><strong>Deadline:</strong> 12 August 2027 (binding obligations for high-risk systems)<br><strong>Status:</strong> In Progress — 4 of 8 sub-documents complete<br><br>CompliAI can generate the remaining 4 documents automatically.' },
+    ai2: { title: '📄 Technical Documentation Package', body: 'Article 11 requires providers to draw up and maintain technical documentation before placing a high-risk AI system on the market. CompliAI has generated all 8 required documents including system description, design specifications, training data summary, and risk management plan.' },
+    ai3: { title: '🔍 Human Oversight Mechanism Declaration', body: 'Article 14 mandates that high-risk AI systems must be designed to allow natural persons to effectively oversee their operation. This declaration was due 31 August 2025 and is currently overdue. CompliAI will generate the required declaration and submit a remediation plan.' },
+    ai4: { title: '🛡️ Post-Market Monitoring Plan', body: 'Article 72 requires providers of high-risk AI systems to establish a post-market monitoring system. Your plan was generated by CompliAI and filed within the required 90-day window post-launch.' },
+    ai5: { title: '⚠️ Incident & Serious Malfunction Reporting', body: 'Article 73 requires providers to report any serious incidents or malfunctions to the national competent authority within 15 days of becoming aware. CompliAI can configure automated incident detection and reporting pipelines. This is currently pending setup.' },
+  };
+
+  function showSection(id, el) {
+    if (el) {
+      document.querySelectorAll('nav ul li a').forEach(a => a.classList.remove('active'));
+      el.classList.add('active');
+    }
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.querySelectorAll('.aside-item').forEach(a => a.classList.remove('active'));
+    document.querySelectorAll('.aside-item').forEach(a => {
+      if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'" + id + "'")) a.classList.add('active');
+    });
+  }
+
+  function switchSide(id) {
+    showSection(id, null);
+    document.querySelectorAll('.aside-item').forEach(a => {
+      a.classList.toggle('active', a.getAttribute('onclick') && a.getAttribute('onclick').includes("'" + id + "'"));
+    });
+  }
+
+  function selectTab(el) {
+    document.querySelectorAll('.reg-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleChip(el) { el.classList.toggle('selected'); }
+
+  let genTimer;
+  function generateDoc() {
+    const box = document.getElementById('genBox');
+    const result = document.getElementById('docResult');
+    result.classList.remove('show');
+    box.classList.add('show');
+    const steps = document.querySelectorAll('.gen-step');
+    steps.forEach(s => { s.classList.remove('done', 'active'); });
+    let i = 0;
+    clearInterval(genTimer);
+    steps[0].classList.add('active');
+    genTimer = setInterval(() => {
+      steps[i].classList.remove('active');
+      steps[i].classList.add('done');
+      i++;
+      if (i < steps.length) { steps[i].classList.add('active'); }
+      else {
+        clearInterval(genTimer);
+        setTimeout(() => { box.classList.remove('show'); result.classList.add('show'); }, 500);
+      }
+    }, 900);
+  }
+
+  function openModal(key) {
+    const m = modals[key]; if (!m) return;
+    document.getElementById('modalContent').innerHTML = `<h2>${m.title}</h2><p>${m.body}</p><button class="btn-primary" style="margin-top:8px;font-size:13px;padding:10px 20px" onclick="closeModal();switchSide('docs')">⚡ Generate Document</button>`;
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('show');
+    }
+  }
+</script>
+</body>
+</html>
